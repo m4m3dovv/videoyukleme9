@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Bot - Admin Panel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+  .login-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  .login-box { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 40px; width: 100%; max-width: 380px; }
+  .login-box h1 { font-size: 1.5rem; margin-bottom: 8px; color: #f1f5f9; }
+  .login-box p { color: #94a3b8; font-size: 0.85rem; margin-bottom: 28px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .05em; }
+  .form-group input { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px 14px; color: #f1f5f9; font-size: 0.95rem; outline: none; }
+  .form-group input:focus { border-color: #3b82f6; }
+  .btn { width: 100%; background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 12px; font-size: 1rem; cursor: pointer; transition: background .2s; }
+  .btn:hover { background: #2563eb; }
+  .error-msg { color: #f87171; font-size: 0.85rem; margin-top: 12px; text-align: center; }
+  /* Dashboard */
+  .app { display: none; }
+  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 240px; background: #1e293b; border-right: 1px solid #334155; padding: 24px 0; }
+  .logo { padding: 0 24px 24px; font-size: 1.1rem; font-weight: 700; color: #f1f5f9; border-bottom: 1px solid #334155; }
+  .logo span { color: #3b82f6; }
+  .nav { margin-top: 16px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 12px 24px; cursor: pointer; color: #94a3b8; font-size: 0.9rem; transition: all .2s; }
+  .nav-item:hover, .nav-item.active { color: #f1f5f9; background: rgba(59,130,246,.1); }
+  .nav-item.active { border-right: 3px solid #3b82f6; }
+  .main { margin-left: 240px; padding: 32px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-title { font-size: 1.4rem; font-weight: 700; color: #f1f5f9; margin-bottom: 24px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; }
+  .card-label { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+  .card-value { font-size: 2rem; font-weight: 700; color: #f1f5f9; }
+  .card-sub { font-size: 0.8rem; color: #64748b; margin-top: 4px; }
+  .section { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+  .section h3 { font-size: 1rem; color: #f1f5f9; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 10px 12px; font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid #334155; }
+  td { padding: 12px; font-size: 0.875rem; border-bottom: 1px solid #1e293b; color: #cbd5e1; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  .badge { padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+  .badge-green { background: rgba(34,197,94,.15); color: #4ade80; }
+  .badge-red { background: rgba(239,68,68,.15); color: #f87171; }
+  .action-btn { padding: 5px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 0.8rem; transition: all .2s; }
+  .btn-block { background: rgba(239,68,68,.15); color: #f87171; }
+  .btn-block:hover { background: rgba(239,68,68,.3); }
+  .btn-unblock { background: rgba(34,197,94,.15); color: #4ade80; }
+  .btn-unblock:hover { background: rgba(34,197,94,.3); }
+  .search-bar { display: flex; gap: 12px; margin-bottom: 16px; }
+  .search-bar input { flex: 1; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 14px; color: #f1f5f9; font-size: 0.9rem; outline: none; }
+  .chart-bar-wrap { display: flex; align-items: flex-end; gap: 4px; height: 120px; margin-top: 12px; }
+  .chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .chart-bar { background: #3b82f6; border-radius: 4px 4px 0 0; min-height: 4px; width: 100%; transition: height .5s; }
+  .chart-label { font-size: 0.6rem; color: #64748b; white-space: nowrap; }
+  .platform-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 12px; }
+  .platform-item { background: #0f172a; border-radius: 8px; padding: 12px; text-align: center; }
+  .platform-item .name { font-size: 0.8rem; color: #94a3b8; margin-bottom: 4px; }
+  .platform-item .count { font-size: 1.4rem; font-weight: 700; color: #f1f5f9; }
+  .logout-btn { position: fixed; top: 16px; right: 24px; background: rgba(239,68,68,.1); color: #f87171; border: 1px solid rgba(239,68,68,.2); border-radius: 8px; padding: 7px 16px; cursor: pointer; font-size: 0.85rem; }
+  .logout-btn:hover { background: rgba(239,68,68,.2); }
+  .loading { color: #64748b; font-size: 0.9rem; padding: 20px; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginPage">
+  <div class="login-box">
+    <h1>🎬 Admin Panel</h1>
+    <p>Video Downloader Bot idarəetmə paneli</p>
+    <div class="form-group">
+      <label>İstifadəçi adı</label>
+      <input type="text" id="loginUsername" placeholder="admin" />
+    </div>
+    <div class="form-group">
+      <label>Şifrə</label>
+      <input type="password" id="loginPassword" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <button class="btn" onclick="doLogin()">Daxil ol</button>
+    <div class="error-msg" id="loginError"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="app" id="app">
+  <button class="logout-btn" onclick="logout()">Çıxış</button>
+  <div class="sidebar">
+    <div class="logo">🎬 Video<span>Bot</span></div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="showPage('dashboard', this)">📊 İdarə Paneli</div>
+      <div class="nav-item" onclick="showPage('users', this)">👥 İstifadəçilər</div>
+      <div class="nav-item" onclick="showPage('statistics', this)">📈 Statistika</div>
+    </nav>
+  </div>
+  <div class="main">
+    <!-- Dashboard -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-title">📊 İdarə Paneli</div>
+      <div class="cards" id="summaryCards">
+        <div class="loading">Yüklənir...</div>
+      </div>
+      <div class="section">
+        <h3>🌐 Platformalara görə yükləmələr</h3>
+        <div class="platform-grid" id="platformGrid"><div class="loading">Yüklənir...</div></div>
+      </div>
+    </div>
+
+    <!-- Users -->
+    <div class="page" id="page-users">
+      <div class="page-title">👥 İstifadəçilər</div>
+      <div class="section">
+        <div class="search-bar">
+          <input type="number" id="searchUserId" placeholder="Telegram ID ilə axtar..." />
+          <button class="btn" style="width:auto;padding:8px 20px" onclick="searchUser()">Axtar</button>
+          <button class="btn" style="width:auto;padding:8px 20px;background:#334155" onclick="loadUsers()">Hamısını göstər</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Ad Soyad</th>
+              <th>Username</th>
+              <th>Telegram ID</th>
+              <th>Yükləmələr</th>
+              <th>Status</th>
+              <th>Əməliyyat</th>
+            </tr>
+          </thead>
+          <tbody id="usersTable"><tr><td colspan="6" class="loading">Yüklənir...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="page" id="page-statistics">
+      <div class="page-title">📈 Statistika</div>
+      <div class="section">
+        <h3>📅 Son 7 günün yükləmələri</h3>
+        <div class="chart-bar-wrap" id="downloadsChart"><div class="loading">Yüklənir...</div></div>
+      </div>
+      <div class="section">
+        <h3>👤 Son 7 günün yeni istifadəçiləri</h3>
+        <div class="chart-bar-wrap" id="usersChart"><div class="loading">Yüklənir...</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let token = localStorage.getItem('admin_token');
+const API = '';
+
+if (token) showApp();
+
+async function doLogin() {
+  const username = document.getElementById('loginUsername').value;
+  const password = document.getElementById('loginPassword').value;
+  document.getElementById('loginError').textContent = '';
+  try {
+    const fd = new FormData();
+    fd.append('username', username);
+    fd.append('password', password);
+    const res = await fetch(API + '/api/auth/token', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Giriş uğursuz');
+    token = data.access_token;
+    localStorage.setItem('admin_token', token);
+    showApp();
+  } catch (e) {
+    document.getElementById('loginError').textContent = e.message;
+  }
+}
+
+function showApp() {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  loadDashboard();
+}
+
+function logout() {
+  localStorage.removeItem('admin_token');
+  token = null;
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+async function apiFetch(path) {
+  const res = await fetch(API + path, {
+    headers: { 'Authorization': 'Bearer ' + token }
+  });
+  if (res.status === 401) { logout(); return null; }
+  return res.json();
+}
+
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'users') loadUsers();
+  if (name === 'statistics') loadStatistics();
+}
+
+const PLATFORM_LABELS = {
+  youtube: '▶️ YouTube', instagram: '📸 Instagram',
+  pinterest: '📌 Pinterest', facebook: '👍 Facebook',
+  twitter: '🐦 X/Twitter', unknown: '❓ Naməlum'
+};
+
+async function loadDashboard() {
+  const data = await apiFetch('/api/dashboard/summary');
+  if (!data) return;
+  document.getElementById('summaryCards').innerHTML = `
+    <div class="card"><div class="card-label">Ümumi istifadəçi</div><div class="card-value">${data.total_users}</div></div>
+    <div class="card"><div class="card-label">Aktiv istifadəçi</div><div class="card-value">${data.active_users}</div></div>
+    <div class="card"><div class="card-label">Ümumi yükləmə</div><div class="card-value">${data.total_downloads}</div></div>
+    <div class="card"><div class="card-label">Bu günki yükləmə</div><div class="card-value">${data.today_downloads}</div></div>
+  `;
+  const ps = data.platform_stats || {};
+  document.getElementById('platformGrid').innerHTML = Object.entries(ps).map(([k, v]) =>
+    `<div class="platform-item"><div class="name">${PLATFORM_LABELS[k] || k}</div><div class="count">${v}</div></div>`
+  ).join('') || '<div class="loading">Məlumat yoxdur</div>';
+}
+
+async function loadUsers() {
+  const data = await apiFetch('/api/users/?limit=100&offset=0');
+  if (!data) return;
+  renderUsersTable(data.users);
+}
+
+function renderUsersTable(users) {
+  if (!users || !users.length) {
+    document.getElementById('usersTable').innerHTML = '<tr><td colspan="6" class="loading">İstifadəçi tapılmadı</td></tr>';
+    return;
+  }
+  document.getElementById('usersTable').innerHTML = users.map(u => `
+    <tr>
+      <td>${u.full_name}</td>
+      <td>${u.username ? '@' + u.username : '—'}</td>
+      <td><code>${u.telegram_id}</code></td>
+      <td>${u.total_downloads}</td>
+      <td><span class="badge ${u.is_blocked ? 'badge-red' : 'badge-green'}">${u.is_blocked ? 'Blok' : 'Aktiv'}</span></td>
+      <td>
+        ${u.is_blocked
+          ? `<button class="action-btn btn-unblock" onclick="userAction(${u.telegram_id},'unblock')">Aktiv et</button>`
+          : `<button class="action-btn btn-block" onclick="userAction(${u.telegram_id},'block')">Blokla</button>`
+        }
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function searchUser() {
+  const id = document.getElementById('searchUserId').value.trim();
+  if (!id) return;
+  const data = await apiFetch('/api/users/' + id);
+  if (!data) return;
+  renderUsersTable([data]);
+}
+
+async function userAction(id, action) {
+  const label = action === 'block' ? 'bloklamaq' : 'aktiv etmək';
+  if (!confirm(`İstifadəçini ${label} istəyirsiniz?`)) return;
+  const res = await fetch(API + '/api/users/' + id + '/' + action, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + token }
+  });
+  if (res.ok) { alert('Əməliyyat uğurlu!'); loadUsers(); }
+  else alert('Xəta baş verdi');
+}
+
+function renderBarChart(containerId, items, labelKey, valueKey, color = '#3b82f6') {
+  const max = Math.max(...items.map(i => i[valueKey]), 1);
+  document.getElementById(containerId).innerHTML = items.map(item => `
+    <div class="chart-bar-col">
+      <div class="chart-bar" style="height:${Math.round((item[valueKey]/max)*100)}px;background:${color}"></div>
+      <div class="chart-label">${item[labelKey].slice(5)}</div>
+      <div class="chart-label" style="color:#f1f5f9">${item[valueKey]}</div>
+    </div>
+  `).join('');
+}
+
+async function loadStatistics() {
+  const [dlData, uData] = await Promise.all([
+    apiFetch('/api/statistics/downloads?days=7'),
+    apiFetch('/api/statistics/users?days=7'),
+  ]);
+  if (dlData) renderBarChart('downloadsChart', dlData, 'date', 'downloads');
+  if (uData) renderBarChart('usersChart', uData, 'date', 'new_users', '#22c55e');
+}
+</script>
+</body>
+</html>
